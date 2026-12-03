@@ -26,6 +26,7 @@ import { EquipmentSection } from '@/components/reports/EquipmentSection'
 import { ReportAttachmentsSection } from '@/components/reports/ReportAttachmentsSection'
 import { reportFormSchema, FormValues, EquipmentItem } from '@/types/reports'
 import { getEquipmentFields } from '@/lib/equipment-templates'
+import { aplicarRelacaoCorrigida } from '@/lib/relacao'
 import { useNetwork } from '@/hooks/use-network'
 import {
   getDraft,
@@ -239,7 +240,7 @@ export default function ReportForm() {
               }
             })
 
-            setEquipments(loadedEquipments)
+            setEquipments(aplicarRelacaoCorrigida(loadedEquipments, true))
             setReportIsNew(false)
             setReportDirty(false)
             previousValuesRef.current = JSON.stringify(values)

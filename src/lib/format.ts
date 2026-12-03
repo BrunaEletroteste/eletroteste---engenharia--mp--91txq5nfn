@@ -20,6 +20,15 @@ export function formatNumberPtBR(
   }).format(num)
 }
 
+/**
+ * Formata um número com exatamente `decimals` casas decimais, separador de
+ * milhar e vírgula decimal no padrão pt-BR (ex.: 200.8696 -> "200,8696").
+ */
+export function formatNumberPtBRFixed(value: number | string | null | undefined, decimals = 4) {
+  const formatted = formatNumberPtBR(value, decimals, decimals)
+  return formatted
+}
+
 export function parseNumberPtBR(value: string): number | '' {
   if (!value) return ''
   const cleanStr = value.includes(',')

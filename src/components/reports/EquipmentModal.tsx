@@ -5,7 +5,8 @@ import { getEquipmentFields, FieldDef, EQUIPMENT_TYPES } from '@/lib/equipment-t
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { NumberInput } from '@/components/ui/number-input'
-import { formatNumberPtBR } from '@/lib/format'
+import { formatNumberPtBR, formatNumberPtBRFixed } from '@/lib/format'
+import { calcularRelacaoEquipamento } from '@/lib/relacao'
 import { Label } from '@/components/ui/label'
 import {
   Dialog,
@@ -455,14 +456,9 @@ export function EquipmentModal({ open, onOpenChange, onSave, initialData }: Prop
       if (prim !== undefined && sec !== undefined) {
         if (sec !== 0) {
           setDados((prev) => {
-            const hasR3 =
-              tipo === 'Transformador de Potencial' &&
-              typeof dados.tensao_primaria === 'string' &&
-              /\/r3/i.test(dados.tensao_primaria.trim())
-
-            const calculatedValue = hasR3 ? prim! / Math.sqrt(3) / sec! : prim! / sec!
-
-            const relacao = Number(calculatedValue.toFixed(4))
+            // ((Vp/√3) / (Vs/√3)) = Vp/Vs — a raiz de 3 se cancela (ver src/lib/relacao.ts)
+            const relacao = calcularRelacaoEquipamento(dados)
+            if (relacao === null) return prev
             return prev.relacao === relacao ? prev : { ...prev, relacao }
           })
         } else {

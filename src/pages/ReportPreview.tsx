@@ -4,6 +4,7 @@ import { Printer, ArrowLeft, Loader2 } from 'lucide-react'
 import { ReportAnexoPages } from '@/components/reports/ReportAnexoPages'
 import { sortTestsList } from '@/types/reports'
 import { sortEquipmentsBySubstationOrder } from '@/lib/substations'
+import { aplicarRelacaoCorrigida } from '@/lib/relacao'
 import { Button } from '@/components/ui/button'
 import pb from '@/lib/pocketbase/client'
 import { format } from 'date-fns'
@@ -40,11 +41,13 @@ export default function ReportPreview() {
           .collection('parecer_tecnico')
           .getFullList({ filter: `equipamento_id.relatorio_id="${id}"` })
 
-        const loadedEquipments = equipamentos.map((eq) => ({
-          ...eq,
-          testes: sortTestsList(testes.filter((t) => t.equipamento_id === eq.id)),
-          parecer: pareceres.find((p) => p.equipamento_id === eq.id),
-        }))
+        const loadedEquipments = aplicarRelacaoCorrigida(
+          equipamentos.map((eq) => ({
+            ...eq,
+            testes: sortTestsList(testes.filter((t) => t.equipamento_id === eq.id)),
+            parecer: pareceres.find((p) => p.equipamento_id === eq.id),
+          })),
+        )
         const orderedEquipments = sortEquipmentsBySubstationOrder(loadedEquipments)
 
         setData({

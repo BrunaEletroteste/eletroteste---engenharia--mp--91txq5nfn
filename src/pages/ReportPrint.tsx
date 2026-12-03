@@ -4,6 +4,7 @@ import { Printer, ArrowLeft, Loader2, Cpu } from 'lucide-react'
 import pb from '@/lib/pocketbase/client'
 import { Button } from '@/components/ui/button'
 import { getEquipmentFields } from '@/lib/equipment-templates'
+import { aplicarRelacaoCorrigida } from '@/lib/relacao'
 import { formatNumberPtBR } from '@/lib/format'
 import { sortTestsList } from '@/types/reports'
 import { sortSubstations, sortEquipmentsBySubstationOrder } from '@/lib/substations'
@@ -181,11 +182,13 @@ export default function ReportPrint() {
           filter: `equipamento_id.relatorio_id='${id}'`,
         })
 
-        const eqData = equipments.map((eq) => ({
-          ...eq,
-          testes: sortTestsList(testes.filter((t) => t.equipamento_id === eq.id)),
-          parecer: pareceres.find((p) => p.equipamento_id === eq.id),
-        }))
+        const eqData = aplicarRelacaoCorrigida(
+          equipments.map((eq) => ({
+            ...eq,
+            testes: sortTestsList(testes.filter((t) => t.equipamento_id === eq.id)),
+            parecer: pareceres.find((p) => p.equipamento_id === eq.id),
+          })),
+        )
         const orderedEquipments = sortEquipmentsBySubstationOrder(eqData)
 
         setData({ report, equipments: orderedEquipments })
